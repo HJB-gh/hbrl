@@ -16,10 +16,24 @@ int main(void){
     printf("main started\n");
     //0
     //do this bit backwards kind of.
-    cell cells[MAP_Y_SIZE][MAP_X_SIZE] = {{(cell)0}};//these are defined in map/map.h
-    map gameMap = init_map(cells);
+    //cell cells[MAP_Y_SIZE][MAP_X_SIZE] = {{(cell)0}};//these are defined in map/map.h
+
+    map gameMap = {{(cell)WALL}};
+    init_map(gameMap);
     //1
-    gen_terrain(gameMap);//abuse side effects
-    //2,3,4,5,6
+    #ifdef DEBUG_FLAG
+    for(int i = 0; i < MAP_Y_SIZE; i++)
+    {
+        for(int k = 0; k < MAP_X_SIZE; k++)
+        {
+            printf("%d", gameMap[i][k]); /*set cell to "wall"*/
+        }
+        printf("/n");
+    }
+
+    #endif
+    gen_terrain(gameMap, MAP_Y_SIZE, MAP_X_SIZE);//abuse side effects, needs a function arg
+    //2
+    //3,4,5,6
     //7 
 }
