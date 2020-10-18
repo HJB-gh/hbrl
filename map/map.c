@@ -38,8 +38,8 @@ int gen_terrain(map gameMap, int y, int x)//y and x will replace X,Y SIZE defs
     {
         return -1;//lol dumbass
     }
-    /*use this to ensure that we visit a third of the map at least once*/
-    int limit = MAP_Y_SIZE * MAP_X_SIZE / 3;
+    /*use this to ensure that we visit some portion of the map at least once*/
+    int limit = MAP_Y_SIZE * MAP_X_SIZE / 2;
     int c = 0;
     int xi, yi;
     //int i = fread(fopen("/dev/random", "r"));
@@ -47,40 +47,56 @@ int gen_terrain(map gameMap, int y, int x)//y and x will replace X,Y SIZE defs
     {
         printf("problem reading /dev/random");
     }*/
-    srand(time(NULL));
+    srand(time(NULL)); //I will eventually need a better solution for rng
     int i = 0;
+    int d = 0; //d for delta, used for changing positions
     //find starting position
     xi = rand() % MAP_X_SIZE;
     yi = rand() % MAP_Y_SIZE; 
     //assumes cells are initially set to WALL 
     #ifdef DEBUG_FLAG
-    printf("prepare to walk!\n");
+    //printf("prepare to walk!\n");
     #endif
     while (c < limit)
     {
-        for(int i = 0; i < MAP_Y_SIZE; i++)
-        {
-            for(int k = 0; k < MAP_X_SIZE; k++)
-            {
-                printf("%d", gameMap[i][k]); /*set cell to "wall"*/
-            }
-            printf("\n");
-        }
-        #ifdef DEBUG_FLAG
-        printf("xi: %d, yi: %d\n", xi, yi);
-        #endif
         if(gameMap[yi][xi] == WALL)
         {
             #ifdef DEBUG_FLAG
-            printf("setting xi: %d, yi: %d\n", xi, yi);
+            //printf("setting xi: %d, yi: %d\n", xi, yi);
             #endif
             c++;
             gameMap[yi][xi] = FLOOR;
         }
-        i = (rand() % 3) - 1;
-        if (yi + i < MAP_Y_SIZE-1 && yi + i > 0) yi+=i;
-        i = (rand() % 3) - 1;
-        if (xi + i < MAP_X_SIZE-1 && xi + i > 0) xi+=i; 
+        i = (rand() % 4) - 1;
+        (i == 2) ? d=d : (d=i);
+        if (yi + d < MAP_Y_SIZE-1 && yi + d > 0) yi+=d;
+        i = (rand() % 4) - 1;
+        (i == 2) ? d=d : (d=i);
+        if (xi + d < MAP_X_SIZE-1 && xi + d > 0) xi+=d; 
+
+        #ifdef DEBUG_FLAG
+        for(int i = 0; i < MAP_Y_SIZE; i++)
+        {
+            for(int k = 0; k < MAP_X_SIZE; k++)
+            {
+                if(gameMap[i][k] == WALL)
+                {
+                    printf("\u2588");
+                }
+                else
+                {
+                    printf(" ");
+                }
+            }
+            printf("\n");
+        }
+        printf("xi: %d, yi: %d\n", xi, yi);
+        if(c < limit)
+        {
+            printf("\x1b[%dA", MAP_Y_SIZE+1);
+            printf("\x1b[%dD", MAP_X_SIZE);
+        }
+        #endif
     }
     #ifdef DEBUG_FLAG
     printf("generate map finished\n"); 

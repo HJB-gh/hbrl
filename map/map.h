@@ -2,8 +2,8 @@
 #include <stdbool.h>
 #ifndef MAP_DEFS
 #define MAP_DEFS
-#define MAP_X_SIZE 80
-#define MAP_Y_SIZE 80
+#define MAP_X_SIZE 100
+#define MAP_Y_SIZE 40
 #define WALL 1 /*used for non-walkable cells*/
 #define FLOOR 0
 #endif
