@@ -5,26 +5,58 @@ gamestate to stdout in an organised fashion. Basically simplified homebrew curse
 buffer with the characters necessary to display a pseudo-gui with
 notifications, gamestate, menus, etc*/
 
-#define WINDOW_WIDTH 80 //Can I get the current terminal's dimensions dynamically?
+/*TODO:
+    -dynamic window resizing
+    -z conflict resolution for panels
+    -superpanel layouts (bootleg css)
+    -panel layouts (more bootleg css)
+    -intelligent bounds checking: wat do wen panels 2 big 4 display? scroll?
+*/
+#include <stdlib.h>
+#include <unistd.h>
+#define WINDOW_WIDTH 100 
 #define WINDOW_HEIGHT 80
 #define DEFAULT_BORDER_CHAR '#'
 
-typedef struct display_profile {
+/* this will need to be redone
+typedef struct {
     char x_border_char;
     char y_border_char;
     char tl_corner_char;
     char tr_corner_char;
     char br_corner_char;
     char bl_corner_char;
-}
-
-typedef struct panel {
-    bool used = false; //panels should be re-used. avoid memleaks.
-    bool occluded = false; //is this panel going to be printed?
-    uint_8 width = 0;
-    uint_8 height = 0;
-    uint_8 x = 0; //top left corner position within window (column)
-    uint_8 y = 0; //top left corner position within window (row)
-    uint_8 z = 0; //top left corner position within window (depth)
-}
+} display_profile */
     
+//inherits z level from superpanel
+typedef struct 
+{ 
+    uint8_t width;
+    uint8_t height;
+    uint8_t x; //top left corner position within window (column)
+    uint8_t y; //top left corner position within window (row)
+} panel;
+ 
+/*use a linked list to create implicit z levels.*/
+typedef struct
+{
+    uint8_t width;
+    uint8_t height;
+    uint8_t x;
+    uint8_t y;
+    panel** panels;//list of panels "contained" within this super panel
+    void* nxt_sp; //next superpanel "higher" z value implied by lnkd list
+    bool visible; //render this?
+} superpanel;
+
+/*super structure, eventually will contain more useful info*/
+typedef struct
+{
+    uint8_t width;
+    uint8_t height;
+    char** rbuf; //"render" buffer for ui.
+    bool visible; //Am i even rendering the game? - maybe ^S has been recieved
+    superpanel* sp_head; //head of super panel linked list
+} display;
+ 
+ 

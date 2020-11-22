@@ -12,6 +12,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "map/map.h"
+#include "io/input.h"
+#include "io/display.h"
 int main(void){
     printf("main started\n");
     //0
