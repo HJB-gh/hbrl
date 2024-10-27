@@ -5,7 +5,7 @@ TARGET = hbrl
 CFLAGS = -Wall -I -Werror
 #LDFLAGS = -lGL -lGLU -lglut -lm ./libSOIL.a
 
-src = *.c map/*.c
+src = $(wildcard *.c map/*.c)
 obj = $(src:.c=.o)
 
 all: $(TARGET)
@@ -14,6 +14,7 @@ debug: CFLAGS += -g
 debug: all
 
 $(TARGET): $(obj)
+	@echo $(obj)
 	@echo linking $(TARGET)
 	@$(CC) -o $@ $^ $(CFLAGS)
 
