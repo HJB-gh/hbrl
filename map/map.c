@@ -4,7 +4,8 @@
 #include <stdlib.h>
 #include <time.h>
 #define WALL 1
-int drunk_walk(map *);
+int drunkwalk_mapgen(map *);
+int bsp_mapgen(map *);
 //state setup funcs
 map* allocmap(uint8_t w, uint8_t h)
 {   
@@ -39,7 +40,7 @@ int genterrain(map* gameMap)//y and x will replace X,Y SIZE defs
   printf("you've invoked generate_map\n");
   //drunkards walk for now -- skip while we work out malloc etc
   //return 0;
-  return drunk_walk(gameMap);
+  return drunkwalk_mapgen(gameMap);
 }
 
 //always returns 0
@@ -108,3 +109,10 @@ int drunk_walk(map* mapptr)
   #endif
   return 0; 
 }
+
+//gonna do something neat with this?
+int bsp_mapgen(map* gameMap)
+{
+  return 0;
+}
+
