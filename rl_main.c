@@ -16,25 +16,28 @@
 #include "io/display.h"
 int main(void){
     printf("main started\n");
-    //0
     //do this bit backwards kind of.
     //cell cells[MAP_Y_SIZE][MAP_X_SIZE] = {{(cell)0}};//these are defined in map/map.h
-
-    map gameMap = {{(cell)WALL}};
-    init_map(gameMap);
+  
+    //what is this doing in the main function?
+    map* gameMapPtr = allocmap(MAP_X_SIZE, MAP_Y_SIZE);
+    printf("%d\n", gameMapPtr->w);
+    //init_map(gameMap);
     //1
     #ifdef DEBUG_FLAG
+    /*
     for(int i = 0; i < MAP_Y_SIZE; i++)
     {
         for(int k = 0; k < MAP_X_SIZE; k++)
         {
-            printf("%d", gameMap[i][k]); /*set cell to "wall"*/
+            printf("%d", gameMap[i][k]);
         }
         printf("/n");
-    }
+    }*/
 
     #endif
-    gen_terrain(gameMap, MAP_Y_SIZE, MAP_X_SIZE);//abuse side effects, needs a function arg
+    genterrain(gameMapPtr);
+    freemap(gameMapPtr);
     //2
     //3,4,5,6
     //7 

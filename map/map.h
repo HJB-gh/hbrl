@@ -2,15 +2,27 @@
 #include <stdbool.h>
 #ifndef MAP_DEFS
 #define MAP_DEFS
-#define MAP_X_SIZE 100
-#define MAP_Y_SIZE 40
+#define MAP_X_SIZE 100 //move this to main, change to 'WIDTH'
+#define MAP_Y_SIZE 40 //move this to main, change to 'HEIGHT'
 #define WALL 1 /*used for non-walkable cells*/
 #define FLOOR 0
 #endif
 
-typedef uint8_t cell;
-typedef cell map[MAP_Y_SIZE][MAP_X_SIZE];
-void init_map(cell[MAP_Y_SIZE][MAP_X_SIZE]);
-int gen_terrain(map, int, int);
+//A map is a 2d array of cells, it should know it's own width and height
+//ok, here's how we do this:
+//typedef a 'map' struct, main can malloc/free it. Keep init in here
+
+typedef uint8_t cell; //I don't think anything else really needs to know about cell?
+//It's weird how you can declare the typedef before the actual struct.
+typedef struct map map;//do I even need the typedef?
+struct map {
+  uint8_t w, h;
+  cell* cells ;//careful when you free this. Should have made this an array of ptr ptrs?
+};
+//typedef cell map[MAP_Y_SIZE][MAP_X_SIZE];
+//allocates memory for the cell array, de-garbages the contents as well
+map* allocmap(uint8_t, uint8_t);
+void freemap(map*);
+int genterrain(map*);//why does this return int?
 
 //save functions will go in ../io
