@@ -21,7 +21,7 @@ int main(void){
   
     //what is this doing in the main function?
     map* gameMapPtr = allocmap(MAP_X_SIZE, MAP_Y_SIZE);
-    printf("%d\n", gameMapPtr->w);
+    printf("width: %d\n", gameMapPtr->w);
     //init_map(gameMap);
     //1
     #ifdef DEBUG_FLAG
