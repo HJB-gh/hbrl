@@ -2,14 +2,15 @@
 #include "../debug.h"
 #include <stdio.h>
 #include <stdlib.h>
-#include <time.h>
+#include <time.h>//why is this here?
+#include <string.h>
 #define WALL 1
 //these are used in the BSP gen thing
 #define MIN_ROOM_W 2
 #define MIN_ROOM_H 2
-int drunkwalk_mapgen(map *);
-int bsp_mapgen(map *);
-int bsp(map *, int, int, bool);
+int drunkwalk_mapgen(map*);
+int bsp_mapgen(map*);
+int bsp(map*, cell*, int, int, bool);
 //state setup funcs
 map* allocmap(uint8_t w, uint8_t h)
 {   
@@ -20,10 +21,7 @@ map* allocmap(uint8_t w, uint8_t h)
   cell* cells = (cell*)malloc(sizeof(cell) * w * h);
   //initialize all cells to 1.
   //need to malloc in here
-  for(int i = 0; i < w*h; i++)//i don't like this v much - better to use memcpy?
-  {
-    cells[i] = (cell)WALL; /*set cell to "wall"*/
-  }
+  memset(cells, WALL, w * h);
   newmap->cells = cells;
   newmap->h = h;
   newmap->w = w;
@@ -74,15 +72,13 @@ int drunkwalk_mapgen(map* mapptr)
   {
     if(cells[(yi*m.w)+xi] == WALL)
     {
-        #ifdef DEBUG_FLAG
-        //printf("setting xi: %d, yi: %d\n", xi, yi);
-        #endif
         c++;
         cells[(yi*m.w)+xi] = FLOOR;
     }
+    //what the fuck was I doing here?
     i = (rand() % 4) - 1;
     (i == 2) ? d=d : (d=i);
-    if (yi + d < m.h && yi + d > 0) yi+=d;
+    if (yi + d < m.h-1 && yi + d > 0) yi+=d;
     i = (rand() % 4) - 1;
     (i == 2) ? d=d : (d=i);
     if (xi + d < m.w-1 && xi + d > 0) xi+=d; 
@@ -121,9 +117,8 @@ int bsp_mapgen(map * gameMap)
   //Iterative BSP?
   //I think I need a linked list?
   //Assume cells are set to 'WALL'
-  //Thinking about how to do this properly is fun.
 
-  srand(time(NULL)); //I will eventually need a better solution for rng
+  rand(); //I will eventually need a better solution for rng
   map m = *gameMap;
   cell* cells = m.cells;
   uint8_t split_w = gameMap->w;
@@ -133,13 +128,14 @@ int bsp_mapgen(map * gameMap)
   if (rand() % 2 == 0){
     //kick off recursion
     split_w = split_w / 2;
-    bsp(gameMap, split_w, split_h, false);
+    bsp(gameMap, cells, split_w, split_h, false);
   } else {
     split_h = split_h / 2;
-    bsp(gameMap, split_w, split_h, true);
+    bsp(gameMap, cells, split_w, split_h, true);
   }
 
   #ifdef DEBUG_FLAG
+  //work on printing/rendering next
   for(int i = 0; i < m.h; i++)
   {
     for(int k = 0; k < m.w; k++)
@@ -161,21 +157,30 @@ int bsp_mapgen(map * gameMap)
 
 //vsplit bool -> vertical split
 //x, y -> horizontal and vertical offsets of the room, respectively.
-//you can put the x,y offset into the gameMap pointer.
-int bsp(map * gameMap, int split_w, int split_h, bool vsplit){
+//ok - here's how this is going to work.
+//alternate between horizontal and vertical splits, see vsplit bool.
+/*
+  the function checks to see it's possible to go smaller in either dimension.
+  If it is, then split either height or width based on the value of vsplit
+  This is the part where you need to mess with 'room pointers' i.e. offset 
+  pointers into the map
+
+*/
+int bsp(map* gameMap, cell* room, int split_w, int split_h, bool vsplit){
   //check for terminal case?
-  if(split_w > MIN_ROOM_W || split_h > MIN_ROOM_H){
+  if(split_w > MIN_ROOM_W && split_h > MIN_ROOM_H){
     //non-terminal case! recurse! 
     //vertical split - i.e. y axis(height) is split
-    vsplit ? split_w=split_w/2 : split_h=split_h/2;
-    bsp(gameMap, w, h, !vsplit)
+    cell* subroom;
+    vsplit ? split_w=split_w/2 : (split_h=split_h/2);
+    vsplit ? subroom=room+split_w : (subroom=room+(split_h*gameMap->w));
+    bsp(gameMap, subroom, split_w, split_h, !vsplit);
   }
   //recursion done, FLOOR time.
-  //nested loops, FUN! - learn memcpy
-  for(int i = 0; i<h; i++){
-    for(int k = 0; i<w; i++){
-      cells[(h*i)+k]=FLOOR;//this function is retarded, what were you thinking?
-    }
+  for(int i = 0; i<split_h; i++){
+    memset(room, FLOOR, split_w);
+    //slowly iterate "down" the room 
+    room+=gameMap->w;
   }
   return 0;
 }

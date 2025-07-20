@@ -4,6 +4,7 @@
 #define MAP_DEFS
 #define MAP_X_SIZE 100 //move this to main, change to 'WIDTH'
 #define MAP_Y_SIZE 40 //move this to main, change to 'HEIGHT'
+//go read that sample code?
 #define WALL 1 /*used for non-walkable cells*/
 #define FLOOR 0
 #endif
@@ -16,13 +17,16 @@ typedef uint8_t cell; //I don't think anything else really needs to know about c
 //It's weird how you can declare the typedef before the actual struct.
 typedef struct map map;//do I even need the typedef?
 struct map {
-  uint8_t w, h;
+  uint8_t w, h; //why did I do this instead of just using a #DEFINE
   cell* cells ;//careful when you free this. Should have made this an array of ptr ptrs?
 };
 //typedef cell map[MAP_Y_SIZE][MAP_X_SIZE];
 //allocates memory for the cell array, de-garbages the contents as well
 map* allocmap(uint8_t, uint8_t);
 void freemap(map*);
+//why did I write all this alloc stuff? I can just have a regular array that
+//I re-use for each level. Unless I want the map to get bigger each level? --
+//that's too advanced for now.
 int genterrain(map*);//why does this return int?
 
 //save functions will go in ../io
