@@ -112,27 +112,15 @@ int drunkwalk_mapgen(map* mapptr)
 }
 
 //gonna do something neat with this.
-int bsp_mapgen(map * gameMap)
+int bsp_mapgen(map* gameMap)
 {
-  //Iterative BSP?
-  //I think I need a linked list?
   //Assume cells are set to 'WALL'
-
-  rand(); //I will eventually need a better solution for rng
+  srand(time(NULL)); //I will eventually need a better solution for rng
   map m = *gameMap;
   cell* cells = m.cells;
-  uint8_t split_w = gameMap->w;
-  uint8_t split_h = gameMap->h;
   //First - decide to split horizontally or vertically first (random).
   //Integer div always rounds towards zero.
-  if (rand() % 2 == 0){
-    //kick off recursion
-    split_w = split_w / 2;
-    bsp(gameMap, cells, split_w, split_h, false);
-  } else {
-    split_h = split_h / 2;
-    bsp(gameMap, cells, split_w, split_h, true);
-  }
+  bsp(gameMap, cells+m.w+1, gameMap->w, gameMap->h, rand()%2==0);
 
   #ifdef DEBUG_FLAG
   //work on printing/rendering next
@@ -173,7 +161,7 @@ int bsp(map* gameMap, cell* room, int split_w, int split_h, bool vsplit){
     //vertical split - i.e. y axis(height) is split
     cell* subroom;
     vsplit ? split_w=split_w/2 : (split_h=split_h/2);
-    vsplit ? subroom=room+split_w : (subroom=room+(split_h*gameMap->w));
+    vsplit ? subroom=room+split_w+1 : (subroom=room+((split_h+1)*gameMap->w));
     bsp(gameMap, subroom, split_w, split_h, !vsplit);
   }
   //recursion done, FLOOR time.
