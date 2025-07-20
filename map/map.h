@@ -2,7 +2,7 @@
 #include <stdbool.h>
 #ifndef MAP_DEFS
 #define MAP_DEFS
-#define MAP_X_SIZE 100 //move this to main, change to 'WIDTH'
+#define MAP_X_SIZE 80 //move this to main, change to 'WIDTH' breaks bsp when messed with
 #define MAP_Y_SIZE 40 //move this to main, change to 'HEIGHT'
 //go read that sample code?
 #define WALL 1 /*used for non-walkable cells*/

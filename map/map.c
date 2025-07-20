@@ -6,7 +6,7 @@
 #include <string.h>
 #define WALL 1
 //these are used in the BSP gen thing
-#define MIN_ROOM_W 2
+#define MIN_ROOM_W 2//includes walls
 #define MIN_ROOM_H 2
 int drunkwalk_mapgen(map*);
 int bsp_mapgen(map*);
@@ -120,7 +120,11 @@ int bsp_mapgen(map* gameMap)
   cell* cells = m.cells;
   //First - decide to split horizontally or vertically first (random).
   //Integer div always rounds towards zero.
-  bsp(gameMap, cells+m.w+1, gameMap->w, gameMap->h, rand()%2==0);
+  //magic numbers very bad. +1 cells to get to the first cell that needs
+  //to be a floor, -2 for w,h to account for walls.
+  bool split=(rand()%2==0);
+  printf("vsplit inital: %d\n", split);
+  bsp(gameMap, cells, gameMap->w, gameMap->h, split);
 
   #ifdef DEBUG_FLAG
   //work on printing/rendering next
@@ -134,11 +138,12 @@ int bsp_mapgen(map* gameMap)
       }
       else
       {
-        printf(" ");
+        printf("^");
       }
     }
     printf("\n");
   }
+  printf("\n\n");
   #endif
   return 0;
 }
@@ -156,19 +161,21 @@ int bsp_mapgen(map* gameMap)
 */
 int bsp(map* gameMap, cell* room, int split_w, int split_h, bool vsplit){
   //check for terminal case?
-  if(split_w > MIN_ROOM_W && split_h > MIN_ROOM_H){
+  if(split_w >= MIN_ROOM_W && split_h >= MIN_ROOM_H){
     //non-terminal case! recurse! 
     //vertical split - i.e. y axis(height) is split
     cell* subroom;
     vsplit ? split_w=split_w/2 : (split_h=split_h/2);
-    vsplit ? subroom=room+split_w+1 : (subroom=room+((split_h+1)*gameMap->w));
+    vsplit ? subroom=room+split_w : (subroom=room+((split_h)*gameMap->w));
     bsp(gameMap, subroom, split_w, split_h, !vsplit);
-  }
-  //recursion done, FLOOR time.
-  for(int i = 0; i<split_h; i++){
-    memset(room, FLOOR, split_w);
-    //slowly iterate "down" the room 
-    room+=gameMap->w;
+    bsp(gameMap, room, split_w, split_h, !vsplit);
+  } else {
+    //recursion done, FLOOR time.
+    for(int i = 0; i<split_h; i++){
+      memset(room+1, FLOOR, split_w);
+      //slowly iterate "down" the room 
+      room+=gameMap->w;
+    }
   }
   return 0;
 }
