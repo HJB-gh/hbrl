@@ -164,11 +164,14 @@ int bsp(map* gameMap, cell* room, int w, int limit, bool vsplit){
   int split=MIN_ROOM_W + rand() / (RAND_MAX /(n-MIN_ROOM_W+1)+1);
   //recurse here.
   bsp(gameMap, room, limit, split, !vsplit);
+  cell* nextroom;
+  vsplit ? (nextroom=room+split) : (nextroom=room+(split*gameMap->w));
+  bsp(gameMap, nextroom, limit, w-split, !vsplit);
   //just set some cells to floor
   if(vsplit){
     //need a loop instead of memset - noncontiguous.
     for(int i = 0; i<limit; i++){
-      *(room+(gameMap->w*i)+split-1)=WALL;
+      *(room+(gameMap->w*i)+split)=WALL;
     }
   } else {
     memset(room+(gameMap->w*split),WALL,limit);
