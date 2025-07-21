@@ -6,8 +6,7 @@
 #include <string.h>
 #define WALL 1
 //these are used in the BSP gen thing
-#define MIN_ROOM_W 2//includes walls
-#define MIN_ROOM_H 2
+#define MIN_ROOM_W 3//includes walls
 int drunkwalk_mapgen(map*);
 int bsp_mapgen(map*);
 int bsp(map*, cell*, int, int, bool);
@@ -21,7 +20,6 @@ map* allocmap(uint8_t w, uint8_t h)
   cell* cells = (cell*)malloc(sizeof(cell) * w * h);
   //initialize all cells to 1.
   //need to malloc in here
-  memset(cells, WALL, w * h);
   newmap->cells = cells;
   newmap->h = h;
   newmap->w = w;
@@ -55,6 +53,7 @@ int drunkwalk_mapgen(map* mapptr)
   /*use this to ensure that we visit some portion of the map at least once*/
   map m = *mapptr;
   cell* cells = m.cells;
+  memset(cells, WALL, m.w * m.h);
   int limit = m.h * m.w / 2;
   int c = 0;
   int xi, yi;
@@ -114,17 +113,13 @@ int drunkwalk_mapgen(map* mapptr)
 //gonna do something neat with this.
 int bsp_mapgen(map* gameMap)
 {
-  //Assume cells are set to 'WALL'
   srand(time(NULL)); //I will eventually need a better solution for rng
   map m = *gameMap;
   cell* cells = m.cells;
-  //First - decide to split horizontally or vertically first (random).
+  memset(cells, FLOOR, m.w * m.h);
   //Integer div always rounds towards zero.
-  //magic numbers very bad. +1 cells to get to the first cell that needs
-  //to be a floor, -2 for w,h to account for walls.
-  bool split=(rand()%2==0);
-  printf("vsplit inital: %d\n", split);
-  bsp(gameMap, cells, gameMap->w, gameMap->h, split);
+  //just split vertically first, KISS
+  bsp(gameMap, cells, m.w, m.h, true);
 
   #ifdef DEBUG_FLAG
   //work on printing/rendering next
@@ -148,18 +143,36 @@ int bsp_mapgen(map* gameMap)
   return 0;
 }
 
-//vsplit bool -> vertical split
-//x, y -> horizontal and vertical offsets of the room, respectively.
-//ok - here's how this is going to work.
-//alternate between horizontal and vertical splits, see vsplit bool.
-/*
+/*vsplit bool -> vertical split?
+  room gameMap -> game map.
+  w -> pre-split width of room.
+  limit -> limit of the split.
+  room -> current division of the space.
+
+  ok - here's how this is going to work.
+  alternate between horizontal and vertical splits, see vsplit bool.
   the function checks to see it's possible to go smaller in either dimension.
   If it is, then split either height or width based on the value of vsplit
   This is the part where you need to mess with 'room pointers' i.e. offset 
   pointers into the map
 
 */
-int bsp(map* gameMap, cell* room, int split_w, int split_h, bool vsplit){
+int bsp(map* gameMap, cell* room, int w, int limit, bool vsplit){
+  //copied from c faqs
+  int n = w-MIN_ROOM_W;
+  if(n<=MIN_ROOM_W) return 0;
+  int split=MIN_ROOM_W + rand() / (RAND_MAX /(n-MIN_ROOM_W+1)+1);
+  //recurse here.
+  bsp(gameMap, room, limit, split, !vsplit);
+  //just set some cells to floor
+  if(vsplit){
+    //need a loop instead of memset - noncontiguous.
+    for(int i = 0; i<limit; i++){
+      *(room+(gameMap->w*i)+split-1)=WALL;
+    }
+  } else {
+    memset(room+(gameMap->w*split),WALL,limit);
+  } 
   return 0;
 }
    
