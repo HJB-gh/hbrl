@@ -146,7 +146,7 @@ int bsp_mapgen(map* gameMap)
 /*vsplit bool -> vertical split?
   room gameMap -> game map.
   w -> pre-split width of room.
-  limit -> limit of the split.
+  limit -> where the split intersects the normal, the x to the y or the y to the x 
   room -> current division of the space.
 
   ok - here's how this is going to work.
@@ -155,7 +155,10 @@ int bsp_mapgen(map* gameMap)
   If it is, then split either height or width based on the value of vsplit
   This is the part where you need to mess with 'room pointers' i.e. offset 
   pointers into the map
-
+  
+  //TODO: 
+  //Fill out this comment properly
+  //Figure out 'doors' - walkable spaces linking the 'rooms'
 */
 int bsp(map* gameMap, cell* room, int w, int limit, bool vsplit){
   //copied from c faqs
@@ -173,8 +176,12 @@ int bsp(map* gameMap, cell* room, int w, int limit, bool vsplit){
     for(int i = 0; i<limit; i++){
       *(room+(gameMap->w*i)+split)=WALL;
     }
+    int door_p=rand() / (RAND_MAX /(limit+1)+1);
+    *(room+(gameMap->w*door_p)+split)=FLOOR;
   } else {
     memset(room+(gameMap->w*split),WALL,limit);
+    int door_p=rand() / (RAND_MAX /(limit+1)+1);
+    *(room+(gameMap->w*split)+door_p)=FLOOR;
   } 
   return 0;
 }
