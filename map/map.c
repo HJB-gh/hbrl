@@ -160,23 +160,6 @@ int bsp_mapgen(map* gameMap)
 
 */
 int bsp(map* gameMap, cell* room, int split_w, int split_h, bool vsplit){
-  //check for terminal case?
-  if(split_w >= MIN_ROOM_W && split_h >= MIN_ROOM_H){
-    //non-terminal case! recurse! 
-    //vertical split - i.e. y axis(height) is split
-    cell* subroom;
-    vsplit ? split_w=split_w/2 : (split_h=split_h/2);
-    vsplit ? subroom=room+split_w : (subroom=room+((split_h)*gameMap->w));
-    bsp(gameMap, subroom, split_w, split_h, !vsplit);
-    bsp(gameMap, room, split_w, split_h, !vsplit);
-  } else {
-    //recursion done, FLOOR time.
-    for(int i = 0; i<split_h; i++){
-      memset(room+1, FLOOR, split_w);
-      //slowly iterate "down" the room 
-      room+=gameMap->w;
-    }
-  }
   return 0;
 }
    
