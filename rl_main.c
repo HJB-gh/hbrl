@@ -9,6 +9,14 @@
 6 - goto 3.
 7 - clean up and shut down, if possible.
 */
+/*TODO:
+  research double free.
+  work on 'rendering'.
+  work on ingesting player input + player character.
+  work on doors.
+  implement some other generation algos.
+  apply 'DRY' principle
+*/
 #include <stdio.h>
 #include <stdlib.h>
 #include "map/map.h"

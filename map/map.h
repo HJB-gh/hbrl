@@ -7,6 +7,7 @@
 //go read that sample code?
 #define WALL 1 /*used for non-walkable cells*/
 #define FLOOR 0
+#define DOOR 2 //Temporary, when I implement 'objects' doors will be one of those
 #endif
 
 //A map is a 2d array of cells, it should know it's own width and height

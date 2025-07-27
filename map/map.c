@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <time.h>//why is this here?
 #include <string.h>
+#include <unistd.h>
 #define WALL 1
 //these are used in the BSP gen thing
 #define MIN_ROOM_W 3//includes walls
@@ -102,8 +103,7 @@ int drunkwalk_mapgen(map* mapptr)
     if(c < limit)
     {
       //luv me control chars
-      printf("\x1b[%dA", m.h+1);
-      printf("\x1b[%dD", m.w);
+      printf("\x1b[%dF", m.h+1);
     }
     #endif
   }
@@ -121,25 +121,25 @@ int bsp_mapgen(map* gameMap)
   //just split vertically first, KISS
   bsp(gameMap, cells, m.w, m.h, true);
 
-  #ifdef DEBUG_FLAG
-  //work on printing/rendering next
-  for(int i = 0; i < m.h; i++)
+  for(int i = 0; i < gameMap->h; i++)
   {
-    for(int k = 0; k < m.w; k++)
+    for(int k = 0; k < gameMap->w; k++)
     {
-      if(cells[(i*m.w)+k] == WALL)
+      if(gameMap->cells[(i*gameMap->w)+k] == WALL)
       {
         printf("\u2588");
       }
-      else
+      else if(gameMap->cells[(i*gameMap->w)+k] == DOOR)
       {
-        printf("^");
+        printf("#");
+      }
+      else 
+      {
+        printf("-");
       }
     }
     printf("\n");
   }
-  printf("\n\n");
-  #endif
   return 0;
 }
 
@@ -164,25 +164,72 @@ int bsp(map* gameMap, cell* room, int w, int limit, bool vsplit){
   //copied from c faqs
   int n = w-MIN_ROOM_W;
   if(n<=MIN_ROOM_W) return 0;
-  int split=MIN_ROOM_W + rand() / (RAND_MAX /(n-MIN_ROOM_W+1)+1);
-  //recurse here.
-  bsp(gameMap, room, limit, split, !vsplit);
-  cell* nextroom;
-  vsplit ? (nextroom=room+split) : (nextroom=room+(split*gameMap->w));
-  bsp(gameMap, nextroom, limit, w-split, !vsplit);
+  //double check cfaqs - this looks wrong?
+  int split;
+  bool kludge = false;//I really don't like doing it like this
+  //Don't split on a DOOR cell, there's got to be a neater way to do this
+  do {
+    split=MIN_ROOM_W + rand() / (RAND_MAX /(n-MIN_ROOM_W+1)+1);
+    kludge = false;
+    if(vsplit){//I should split this into different functions
+      if(*(room+split)==DOOR || *(room+(gameMap->w*limit)+split)==DOOR)
+      {
+        kludge = true;
+        printf("setting kludge\x1b[G");
+      }
+    } else {
+      if(*(room+(gameMap->w*split)+limit)==DOOR || *(room+(gameMap->w*split))==DOOR)
+      {
+        kludge = true;
+        printf("setting kludge\x1b[G");
+      }
+    }
+  } while(kludge);
   //just set some cells to floor
   if(vsplit){
     //need a loop instead of memset - noncontiguous.
     for(int i = 0; i<limit; i++){
       *(room+(gameMap->w*i)+split)=WALL;
     }
-    int door_p=rand() / (RAND_MAX /(limit+1)+1);
-    *(room+(gameMap->w*door_p)+split)=FLOOR;
+    int door_p=1+rand() / (RAND_MAX / (limit-1));//shitty rand-range -- refactor
+    *(room+(gameMap->w*door_p)+split)=DOOR;
   } else {
     memset(room+(gameMap->w*split),WALL,limit);
-    int door_p=rand() / (RAND_MAX /(limit+1)+1);
-    *(room+(gameMap->w*split)+door_p)=FLOOR;
+    int door_p=1+rand() / (RAND_MAX / (limit-1));
+    *(room+(gameMap->w*split)+door_p)=DOOR;
   } 
+
+  //this is a tremendously stupid way to do this
+  //I need to implement a 'renderer'
+  #ifdef DEBUG_FLAG
+  //work on printing/rendering next
+  for(int i = 0; i < gameMap->h; i++)
+  {
+    for(int k = 0; k < gameMap->w; k++)
+    {
+      if(gameMap->cells[(i*gameMap->w)+k] == WALL)
+      {
+        printf("\u2588");
+      }
+      else if(gameMap->cells[(i*gameMap->w)+k] == DOOR)
+      {
+        printf("#");
+      }
+      else 
+      {
+        printf("-");
+      }
+    }
+    printf("\n");
+  }
+  sleep(1);
+  printf("\x1b[%dF", gameMap->h);
+  #endif
+  bsp(gameMap, room, limit, split, !vsplit);
+  cell* nextroom;
+  vsplit ? (nextroom=room+split) : (nextroom=room+(split*gameMap->w));
+  bsp(gameMap, nextroom, limit, w-split, !vsplit);
+
   return 0;
 }
    
