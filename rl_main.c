@@ -33,15 +33,6 @@ int main(void){
     //init_map(gameMap);
     //1
     #ifdef DEBUG_FLAG
-    /*
-    for(int i = 0; i < MAP_Y_SIZE; i++)
-    {
-        for(int k = 0; k < MAP_X_SIZE; k++)
-        {
-            printf("%d", gameMap[i][k]);
-        }
-        printf("/n");
-    }*/
 
     #endif
     genterrain(gameMapPtr);
